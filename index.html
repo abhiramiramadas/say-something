@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Speakeasy. Tiny games for getting better at talking</title>
+<meta name="description" content="Tiny speaking games: impromptu topics, hot takes, word drop, filler killer, interview drills and more. Ten minutes a day to get better at talking.">
+<meta name="theme-color" content="#FAF7F1">
+<meta property="og:title" content="Speakeasy. Tiny games for getting better at talking">
+<meta property="og:description" content="Pick a square, speak. Impromptu, hot takes, filler killer, interview drills and more.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%235B3DF0'/%3E%3Cpath d='M16 20h32a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6H30l-10 8v-8h-4a6 6 0 0 1-6-6V26a6 6 0 0 1 6-6z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -45,6 +52,8 @@ button,input,textarea{font:inherit;color:inherit}
 .top-right{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.25rem 1.25rem;align-items:center;font-size:.9rem;color:var(--muted)}
 .linkbtn{background:none;border:0;color:var(--muted);text-decoration:none;cursor:pointer;padding:.35rem .8rem;border:1.5px solid var(--line);border-radius:999px}
 .linkbtn:hover{color:var(--ink);border-color:var(--line-strong)}
+.mystats{display:none;margin:1rem 0 0;color:var(--muted);font-size:.92rem;font-weight:600}
+@media (max-width:560px){.top{padding-top:1rem;padding-bottom:1rem}.top-right{flex-wrap:nowrap;gap:.5rem}#stats{display:none}.mystats{display:block}.linkbtn{padding:.3rem .7rem;font-size:.85rem;white-space:nowrap}}
 .theme-toggle{display:flex;gap:2px;padding:2px;border:1.5px solid var(--line);border-radius:999px;background:var(--panel-2)}
 .tbtn{border:0;background:transparent;color:var(--muted);font:600 .82rem var(--body);padding:.3rem .65rem;border-radius:999px;cursor:pointer;line-height:1.2}
 .tbtn:hover{color:var(--ink)}
@@ -506,6 +515,7 @@ function renderHome() {
         <h1>Speak<br><em>easy.</em></h1>
         <p class="lede">Tiny games for people who want to get better at talking. Open it for ten minutes, pick a square, speak.</p>
         <div class="hb-actions" style="margin-top:1.4rem"><button type="button" class="btn ghost" data-act="surprise">Surprise me</button></div>
+        <p class="mystats">${esc($('#stats').textContent)}</p>
       </div>
       <div class="bubble c-lav">
         <p class="sub">Try this one</p>
@@ -527,7 +537,7 @@ function renderHome() {
           ${GAMES.filter(g => g.group === gr.id).map(g => `<a class="card c-${g.tone}" href="#/play/${g.id}"><h3>${esc(g.name)}</h3><p>${esc(g.blurb)}</p></a>`).join('')}
         </div>
       </section>`).join('')}
-    <p class="foot">Everything runs in your browser. Games that record use your microphone, and the recording stays in your browser until you leave the page. Your round count and streak stay on this device.</p>`;
+    <p class="foot">Everything runs in your browser. Games that record use your microphone, and the recording stays in your browser until you leave the page. Your round count and streak stay on this device.<br><br>Made by <a href="https://koiportfolio.vercel.app" style="color:inherit;font-weight:600">abhi</a>, for anyone who freezes when it is their turn to talk.</p>`;
   app.onclick = e => {
     const t = e.target.closest('[data-act]'); if (!t) return;
     if (t.dataset.act === 'hero-shuffle') { let n; do { n = pick(flat); } while (n === heroText); heroText = n; $('#heroText').textContent = n; }
@@ -733,7 +743,7 @@ function reportHTML(a) {
 function mountGeneric(g) {
   const st = defaultsFor(g);
   st.rec = store.data.rec === false ? 'Off' : 'On';
-  let phase = 'idle', timer = null, spoken = 0, spinning = false, reel = null, spinT = null, landed = false, notice = '', analysis = null, micOk = false, dead = false, busy = false;
+  let shortRound = false, phase = 'idle', timer = null, spoken = 0, spinning = false, reel = null, spinT = null, landed = false, notice = '', analysis = null, micOk = false, dead = false, busy = false;
   const recorder = makeRecorder();
   const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (seed && seed.gameId === g.id) { st.p = seed.p; seed = null; }
@@ -768,7 +778,7 @@ function mountGeneric(g) {
     const label = { idle: 'Ready', prep: 'Get ready', speak: 'Speak', wait: 'Analyzing' }[phase];
     const hint = phase === 'prep' ? 'Plan your first sentence.' : phase === 'wait' ? 'Working out how that went…' : phase === 'idle' ? notice : '';
     const timerHTML = phase === 'done' ? '' : `<div class="timer">${ringHTML(fmt(phase === 'wait' ? 0 : running ? secs : st.time), label)}<p class="hint" role="status">${esc(hint)}</p>${phase === 'speak' && micOk ? '<div class="micline"><span class="rec">● Recording</span><div class="meter"><i id="lvl"></i></div></div>' : ''}</div>`;
-    const doneHTML = phase === 'done' ? `<h3 class="donehead">Done. You spoke for ${fmt(spoken)}.</h3>${analysis ? reportHTML(analysis) : (notice ? `<div class="note-box"><p>${esc(notice)}</p></div>` : '')}<div class="tip"><p>${esc(g.tip)}</p></div>` : '';
+    const doneHTML = phase === 'done' ? `<h3 class="donehead">Done. You spoke for ${fmt(spoken)}.</h3>${shortRound ? `<p class="privacy" style="margin:.2rem 0 0">Short round, so it did not count toward your streak. Go for at least ${Math.min(10, st.time / 2)} seconds.</p>` : ''}${analysis ? reportHTML(analysis) : (notice ? `<div class="note-box"><p>${esc(notice)}</p></div>` : '')}<div class="tip"><p>${esc(g.tip)}</p></div>` : '';
     app.innerHTML = shell(g, `
       <div class="settings">${settingsHTML()}</div>
       <div class="bubble ${landed ? 'pop' : ''}">${bubbleHTML()}</div>
@@ -819,7 +829,8 @@ function mountGeneric(g) {
   async function finish() {
     spoken = Math.round(timer ? timer.elapsed() : 0);
     timer && timer.stop(); timer = null;
-    store.addRound(); beep(660);
+    if (spoken >= Math.min(10, st.time / 2)) store.addRound(); shortRound = spoken < Math.min(10, st.time / 2);
+    beep(660);
     if (micOk) {
       phase = 'wait'; paint();
       try { const rr = await recorder.stop(); if (dead) return; analysis = buildAnalysis(rr, { target: g.id === 'drop' && st.p ? st.p.w.w : null }); }
