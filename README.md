@@ -2,9 +2,9 @@
 
 **Tiny games for getting better at talking.** Open it for ten minutes, pick a square, speak.
 
-### → [Play it](https://say-something-nine.vercel.app)
+### → [Play it](https://say-something-please.vercel.app)
 
-[![Speakeasy home screen](docs/preview.png)](https://say-something-nine.vercel.app)
+[![Speakeasy home screen](docs/preview.png)](https://say-something-please.vercel.app)
 
 ## The games
 
